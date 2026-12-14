@@ -19,3 +19,9 @@ sprite/*
 css/unicons*
 css/line.css
 css/solid.css
+# JS modules (scripts/build-js.mjs)
+lib/
+core/
+react/
+vue/
+pack.json
