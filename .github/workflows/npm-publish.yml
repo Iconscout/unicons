@@ -8,6 +8,12 @@ on:
 jobs:
   publish-npm:
     runs-on: ubuntu-latest
+    permissions:
+      # The draft GitHub release.
+      contents: write
+      # npm trusted publishing: npm exchanges the workflow's OIDC token for a
+      # one-off publish token, so no npm token is stored in the repo.
+      id-token: write
     steps:
       - name: Extract Version
         id: extract_version
@@ -25,6 +31,23 @@ jobs:
           API_DOWNLOAD_THINLINE: ${{ secrets.API_DOWNLOAD_THINLINE }}
           API_DOWNLOAD_MONOCHROME: ${{ secrets.API_DOWNLOAD_MONOCHROME }}
           RELEASE_DIR: 'release'
+      # Trusted publishing needs npm 11.5.1+ and Node 22.14+.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          registry-url: 'https://registry.npmjs.org'
+      # npm first: it's the step most likely to fail (a trusted-publisher
+      # mismatch), and failing here leaves the CDN untouched. A re-run after a
+      # later failure skips the publish instead of failing on an existing version.
+      - name: Publish to NPM
+        run: |
+          npm install -g npm@^11.5.1
+          VERSION=$(node -p "require('./package.json').version")
+          if [ "$(npm view "@iconscout/unicons@$VERSION" version 2>/dev/null)" = "$VERSION" ]; then
+            echo "@iconscout/unicons@$VERSION is already on npm, skipping"
+          else
+            npm publish --access public
+          fi
       - name: Publish to CDN
         uses: jakejarvis/s3-sync-action@master
         with:
@@ -34,13 +57,6 @@ jobs:
           AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           DEST_DIR: 'release/${{ steps.extract_version.outputs.VERSION }}'
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22.11.0
-      - name: Publish to NPM
-        run: printf "//registry.npmjs.org/:_authToken=${NPM_TOKEN}" > ~/.npmrc && npm publish --access=public
-        env:
-          NPM_TOKEN: ${{ secrets.NPM_AUTH_TOKEN }}
       - name: Create Release
         id: create_release
         uses: actions/create-release@v1
