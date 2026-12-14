@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - master
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node-version: [20.19.0, 22.x, 24.x]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: npm
+      - run: npm ci --ignore-scripts --progress=false
+      # Builds lib/ from json/ + svg/ and checks exports, bodies, metadata and Iconify JSON.
+      - run: npm test
+      # Consumers must get no runtime dependencies (issue #236).
+      - name: No runtime dependencies
+        run: node -e "const p=require('./package.json'); const d=Object.keys(p.dependencies||{}); if (d.length) { console.error('dependencies:', d); process.exit(1) }"
+      - name: Package contents
+        run: |
+          npm run build:js
+          npm pack --dry-run --json --ignore-scripts > pack.json
+          node -e "
+            const [pack] = require('./pack.json')
+            const files = new Set(pack.files.map((f) => f.path))
+            const expected = ['lib/index.js', 'lib/index.d.ts', 'lib/core.js', 'lib/react.js', 'lib/vue.js',
+              'lib/icon.d.ts', 'lib/metadata.json', 'lib/icons/line.json', 'lib/icons/line/star.js',
+              'core/package.json', 'react/package.json', 'vue/package.json', 'css/animation.css', 'json/line.json', 'svg/line/star.svg']
+            const missing = expected.filter((f) => !files.has(f))
+            if (missing.length) { console.error('missing from the package:', missing); process.exit(1) }
+            console.log(pack.entryCount, 'files,', (pack.unpackedSize / 1e6).toFixed(1), 'MB unpacked')
+          "
