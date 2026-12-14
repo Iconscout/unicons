@@ -1,7 +1,54 @@
 {
   "name": "@iconscout/unicons",
-  "version": "4.2.0",
-  "description": "Ready to use font icons for your next project",
+  "version": "4.3.0",
+  "description": "1,900+ free Unicons by IconScout in Line, Solid, Thin Line and Monochrome: web font, tree-shakeable SVG modules, and React and Vue components.",
+  "main": "./lib/index.js",
+  "module": "./lib/index.js",
+  "types": "./lib/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./core": {
+      "types": "./lib/core.d.ts",
+      "default": "./lib/core.js"
+    },
+    "./react": {
+      "types": "./lib/react.d.ts",
+      "default": "./lib/react.js"
+    },
+    "./vue": {
+      "types": "./lib/vue.d.ts",
+      "default": "./lib/vue.js"
+    },
+    "./icons/*.json": "./lib/icons/*.json",
+    "./metadata.json": "./lib/metadata.json",
+    "./package.json": "./package.json",
+    "./icons/*": {
+      "types": "./lib/icon.d.ts",
+      "default": "./lib/icons/*.js"
+    },
+    "./*": "./*"
+  },
+  "sideEffects": [
+    "*.css",
+    "script/**"
+  ],
+  "files": [
+    "css",
+    "fonts",
+    "json",
+    "svg",
+    "sprite",
+    "script",
+    "lib",
+    "core",
+    "react",
+    "vue",
+    "LICENSE",
+    "README.md"
+  ],
   "scripts": {
     "font:build": "npm run line:download && npm run line:generate-fontello-config && npm run line:generate && npm run overwrite-woff2 && npm run line:build-sprite",
     "line:build": "STYLE=line CSS_PREFIX=uil npm run font:build",
@@ -15,37 +62,51 @@
     "solid:build": "STYLE=solid CSS_PREFIX=uis npm run font:build",
     "thinline:build": "STYLE=thinline CSS_PREFIX=uit npm run font:build",
     "overwrite-woff2": "node scripts/line/overwriteWoff2.js",
-    "update-json": "node scripts/update-json.js"
+    "update-json": "node scripts/update-json.js",
+    "build:js": "node scripts/build-js.mjs",
+    "test": "node --test test/*.test.mjs",
+    "prepack": "node scripts/build-js.mjs"
   },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Iconscout/unicons.git"
   },
   "keywords": [
-    "icon",
-    "font",
-    "font",
-    "icon",
     "icons",
-    "webfont"
+    "icon-font",
+    "svg-icons",
+    "webfont",
+    "unicons",
+    "react",
+    "vue",
+    "iconify",
+    "line-icons",
+    "tree-shaking"
   ],
   "author": "IconScout",
-  "license": "IconScout Simple License",
+  "license": "SEE LICENSE IN LICENSE",
   "bugs": {
     "url": "https://github.com/Iconscout/unicons/issues"
   },
   "homepage": "https://iconscout.com/unicons",
+  "peerDependencies": {
+    "react": "*",
+    "vue": "*"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    },
+    "vue": {
+      "optional": true
+    }
+  },
   "devDependencies": {
     "@babel/core": "^7.6.2",
     "@babel/preset-env": "^7.6.2",
-    "babel-loader": "^9.2.1",
-    "regenerator-runtime": "^0.13.3",
-    "webpack": "^5.97.1",
-    "webpack-cli": "^5.1.4"
-  },
-  "dependencies": {
     "async": "^2.6.1",
     "axios": "^1.7.7",
+    "babel-loader": "^9.2.1",
     "cheerio": "^1.0.0",
     "fontello-cli": "^0.6.2",
     "fs-plus": "^3.1.1",
@@ -53,11 +114,14 @@
     "insertion-query": "^1.1.0",
     "lodash": "^4.17.21",
     "parse-svg-path": "^0.1.2",
+    "regenerator-runtime": "^0.13.3",
     "scale-svg-path": "^0.0.1",
     "serialize-svg-path": "^0.1.0",
     "svgo": "1.1.1",
     "svgstore": "^3.0.0-2",
     "ttf2woff2": "^5.0.0",
-    "uuid": "^3.3.2"
+    "uuid": "^3.3.2",
+    "webpack": "^5.97.1",
+    "webpack-cli": "^5.1.4"
   }
 }

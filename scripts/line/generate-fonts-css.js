@@ -64,6 +64,7 @@ glob(sourcePath, (err, files) => {
     }.svg#unicons') format('svg');
   font-weight: normal;
   font-style: normal;
+  font-display: block;
   unicode-range: U+${firstChar.toUpperCase()}-${lastChar.toUpperCase()};
 }`)
 

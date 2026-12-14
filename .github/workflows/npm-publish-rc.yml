@@ -12,7 +12,7 @@ jobs:
     steps:
       - name: Extract Version
         id: extract_version
-        run: echo ::set-output name=VERSION::$(echo $GITHUB_REF | cut -d / -f 3)
+        run: echo "VERSION=$(echo $GITHUB_REF | cut -d / -f 3)" >> "$GITHUB_OUTPUT"
       - if: github.event_name == 'push'
         uses: actions/checkout@v4
       - if: github.event_name == 'pull_request'
@@ -23,7 +23,7 @@ jobs:
         with:
           node-version: 22.11.0
       - name: Download & Build Icons
-        run: npm ci --progress=false && npm run line:build && npm run solid:build && npm run thinline:build && npm run monochrome:build
+        run: npm ci --progress=false && npm run line:build && npm run solid:build && npm run thinline:build && npm run monochrome:build && npm run build:js
         env:
           CI_COMMIT_REF_NAME: ${{ steps.extract_version.outputs.VERSION }}
           API_DOWNLOAD_LINE: ${{ secrets.API_DOWNLOAD_LINE }}
