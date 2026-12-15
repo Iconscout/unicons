@@ -215,8 +215,8 @@ module.exports = {
 
 These packages still work. New projects should use `UniIcon` from this package, which covers every style and has types.
 
-- React: [`@iconscout/react-unicons`](https://github.com/Iconscout/react-unicons) (Line), [`@iconscout/react-unicons-solid`](https://github.com/Iconscout/react-unicons-solid), [`@iconscout/react-unicons-monochrome`](https://github.com/Iconscout/react-unicons-monochrome)
-- Vue 2: [`@iconscout/vue-unicons`](https://github.com/Iconscout/vue-unicons), [`@iconscout/vue-unicons-solid`](https://github.com/Iconscout/vue-unicons-solid)
+- React: [`@iconscout/react-unicons`](https://github.com/Iconscout/react-unicons) (Line), [`@iconscout/react-unicons-solid`](https://github.com/Iconscout/react-unicons-solid), [`@iconscout/react-unicons-thinline`](https://github.com/Iconscout/react-unicons-thinline), [`@iconscout/react-unicons-monochrome`](https://github.com/Iconscout/react-unicons-monochrome)
+- Vue 2: [`@iconscout/vue-unicons`](https://github.com/Iconscout/vue-unicons) (Line), [`@iconscout/vue-unicons-solid`](https://github.com/Iconscout/vue-unicons-solid), [`@iconscout/vue-unicons-thinline`](https://github.com/Iconscout/vue-unicons-thinline)
 - React Native: [`@iconscout/react-native-unicons`](https://github.com/Iconscout/react-native-unicons)
 - Flutter: [`unicons`](https://pub.dev/packages/unicons) by [Pedro Lemos](https://github.com/pedrolemoz) (community)
 
