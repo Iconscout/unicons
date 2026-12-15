@@ -53,12 +53,15 @@ jobs:
           CURRENT=$(node -p "require('./package.json').version")
           NEXT=$(node -p "const [a,b,c]='$CURRENT'.split('.');[a,b,+c+1].join('.')")
           BRANCH="release-$NEXT"
+          # A bump branch left open from an earlier Unicons version gets this
+          # version on top, instead of a second branch or a skipped repo.
           if git ls-remote --exit-code --heads origin "$BRANCH" >/dev/null; then
-            echo "::warning::$REPO already has $BRANCH, skipping"
-            exit 0
+            git fetch --depth=1 origin "$BRANCH"
+            git switch -c "$BRANCH" FETCH_HEAD
+          else
+            git switch -c "$BRANCH"
+            npm pkg set version="$NEXT"
           fi
-          git switch -c "$BRANCH"
-          npm pkg set version="$NEXT"
           npm install "@iconscout/unicons@^$VERSION" --ignore-scripts --no-audit --no-fund
           if git diff --quiet; then
             echo "$REPO already uses @iconscout/unicons $VERSION, nothing to do"
@@ -68,6 +71,10 @@ jobs:
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git commit -qam "chore(deps): @iconscout/unicons $VERSION, release $NEXT"
           git push -u origin "$BRANCH"
+          if [ -n "$(gh pr list --repo "$REPO" --head "$BRANCH" --state open --json number --jq '.[0].number')" ]; then
+            echo "Updated the open PR for $BRANCH"
+            exit 0
+          fi
           gh pr create --repo "$REPO" --base "$(gh repo view "$REPO" --json defaultBranchRef --jq .defaultBranchRef.name)" \
             --head "$BRANCH" --title "Release $NEXT: @iconscout/unicons $VERSION" \
             --body "Bumps \`@iconscout/unicons\` to $VERSION (https://github.com/Iconscout/unicons/releases/tag/v$VERSION) and the package to $NEXT. Opened by ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}."
