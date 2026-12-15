@@ -12,7 +12,8 @@ jobs:
       # The draft GitHub release.
       contents: write
       # npm trusted publishing: npm exchanges the workflow's OIDC token for a
-      # one-off publish token, so no npm token is stored in the repo.
+      # one-off token that can only stage a publish, so no npm token is stored
+      # in the repo and nothing goes public without a maintainer's 2FA approval.
       id-token: write
     steps:
       - name: Extract Version
@@ -31,22 +32,28 @@ jobs:
           API_DOWNLOAD_THINLINE: ${{ secrets.API_DOWNLOAD_THINLINE }}
           API_DOWNLOAD_MONOCHROME: ${{ secrets.API_DOWNLOAD_MONOCHROME }}
           RELEASE_DIR: 'release'
-      # Trusted publishing needs npm 11.5.1+ and Node 22.14+.
+      # Staged publishing over OIDC needs npm 11.15.0+ and Node 22.14+.
       - uses: actions/setup-node@v4
         with:
           node-version: 24
           registry-url: 'https://registry.npmjs.org'
-      # npm first: it's the step most likely to fail (a trusted-publisher
-      # mismatch), and failing here leaves the CDN untouched. A re-run after a
-      # later failure skips the publish instead of failing on an existing version.
-      - name: Publish to NPM
+      # Stages the release on npm. It stays private until a maintainer
+      # approves it with 2FA: npmjs.com > package > Staged Packages > Approve,
+      # or `npm stage approve <stage-id>`. Reject it the same way.
+      # npm first: it is the step most likely to fail (a trusted-publisher
+      # mismatch), and failing here leaves the CDN untouched. A version that is
+      # already public is skipped, so later steps can be re-run. A version that
+      # is only staged can't be seen from here (OIDC can't list stages):
+      # approve or reject it before re-running, or staging fails.
+      - name: Stage on npm
         run: |
-          npm install -g npm@^11.5.1
+          npm install -g npm@^11.15.0
           VERSION=$(node -p "require('./package.json').version")
           if [ "$(npm view "@iconscout/unicons@$VERSION" version 2>/dev/null)" = "$VERSION" ]; then
             echo "@iconscout/unicons@$VERSION is already on npm, skipping"
           else
-            npm publish --access public
+            npm stage publish --access public
+            echo "::notice::@iconscout/unicons@$VERSION is staged. Approve it with 2FA: npmjs.com > @iconscout/unicons > Staged Packages > Approve"
           fi
       - name: Publish to CDN
         uses: jakejarvis/s3-sync-action@master
