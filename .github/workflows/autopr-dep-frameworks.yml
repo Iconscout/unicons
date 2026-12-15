@@ -36,6 +36,8 @@ jobs:
           - Iconscout/react-unicons-solid
           - Iconscout/vue-unicons-solid
           - Iconscout/react-unicons-monochrome
+          - Iconscout/react-unicons-thinline
+          - Iconscout/vue-unicons-thinline
     steps:
       - uses: actions/setup-node@v4
         with:
