@@ -75,6 +75,29 @@ const response = axios.get(url).then((response) => {
     throw new Error('There are duplicate files')
   }
 
+  // Font codes, decided before the parallel downloads (completion order
+  // varies per run). An existing icon keeps its code, matched by its stable
+  // IconScout id first, so a rename upstream doesn't move its codepoint, then
+  // by name. New icons get the next free codes in name order. A code is
+  // never given out twice, e.g. when a new icon reuses a renamed icon's name.
+  const existingById = new Map(existingConfig.map((i) => [i.id, i]))
+  const existingByName = new Map(existingConfig.map((i) => [i.name, i]))
+  const currentIds = new Set(icons.map((icon) => icon.id))
+  const usedCodes = new Set()
+  const codes = {}
+  sortBy(icons, 'name').forEach((icon) => {
+    const byName = existingByName.get(icon.name)
+    const existing =
+      existingById.get(icon.id) ||
+      (byName && !currentIds.has(byName.id) ? byName : undefined)
+    const code =
+      existing && existing.code && !usedCodes.has(existing.code)
+        ? existing.code
+        : startCharCode++
+    usedCodes.add(code)
+    codes[icon.name] = code
+  })
+
   // Download All the icons from Iconscout
   eachLimit(
     icons,
@@ -89,11 +112,7 @@ const response = axios.get(url).then((response) => {
       try {
         await downloadImage(url, filePath)
 
-        const charCodeExists = existingConfig.find((i) => i.name === name)
-        const charCode =
-          charCodeExists && charCodeExists.code
-            ? charCodeExists.code
-            : startCharCode++
+        const charCode = codes[name]
 
         data.push({
           uuid: row.uuid,

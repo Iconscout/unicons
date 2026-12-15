@@ -1,5 +1,21 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- **Two Thin Line codepoints change**, for anyone who hard-codes them instead of using the class names:
+  - `uit-calendar` goes back to `\e8ab`, its codepoint up to 4.2.0, when it was named `calender`. In 4.3.0 it was `\e8d7` on npm and `\e8d6` on the CDN.
+  - `uit-social-media-logo` is `\e8d6`, as on npm 4.3.0. The CDN's 4.3.0 had `\e8d7`.
+
+### Added
+
+- `uitCalender` as a deprecated alias of Thin Line `calendar`, like `uilCalender`, `uisCalender` and `uimCalender`. IconScout renamed the Thin Line icon later than the others. Renamed icons are now listed once for all styles, so one style can't be missed again.
+
+### Fixed
+
+- Font codepoints stay stable. An existing icon keeps its codepoint by its IconScout id, so a rename upstream no longer moves it. New icons get the next free codepoints in name order, decided before the downloads. Before, a rename got a new codepoint, and new icons were numbered in download completion order, so the 4.3.0 re-run gave the CDN different codepoints from npm.
+
 ## 4.3.0
 
 ### Added
@@ -26,4 +42,8 @@
 
 ### Unchanged
 
-- CSS class names, fonts, `json/`, `svg/`, `sprite/` and the monochrome script stay at the same paths, and deep imports such as `@iconscout/unicons/css/line.css` keep working.
+- CSS class names (except Thin Line `uit-calender`, below), fonts, `json/`, `svg/`, `sprite/` and the monochrome script stay at the same paths, and deep imports such as `@iconscout/unicons/css/line.css` keep working.
+
+### Removed
+
+- The Thin Line CSS class `uit-calender`. IconScout renamed the icon to `calendar`, so use `uit-calendar`. The old `svg/thinline/calender.svg` stays in the package on purpose, like the other styles' old `calender.svg`, for code that imports SVG paths directly.
