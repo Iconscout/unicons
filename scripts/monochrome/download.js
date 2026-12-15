@@ -87,6 +87,8 @@ const response = axios
         } catch (error) {
           console.error(error)
           console.log('Error Downloading:', name)
+          // Fail the run: a missing icon would silently drop out of json/*.json
+          process.exitCode = 1
         }
       },
       (err, results) => {
@@ -109,4 +111,5 @@ const response = axios
   })
   .catch((e) => {
     console.error(e)
+    process.exit(1)
   })

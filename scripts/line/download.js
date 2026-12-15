@@ -110,6 +110,8 @@ const response = axios.get(url).then((response) => {
       } catch (error) {
         console.error(error)
         console.log('Error Downloading:', name)
+        // Fail the run: a missing icon would silently drop out of json/*.json
+        process.exitCode = 1
       }
     },
     (err, results) => {
