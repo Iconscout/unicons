@@ -75,6 +75,16 @@ const response = axios.get(url).then((response) => {
     throw new Error('There are duplicate files')
   }
 
+  // Font codes: an existing icon keeps its code; new icons get the next free
+  // codes in name order, decided before the parallel downloads, so the same
+  // icon set always gets the same codes (completion order varies per run).
+  const codes = {}
+  sortBy(icons, 'name').forEach((icon) => {
+    const existing = existingConfig.find((i) => i.name === icon.name)
+    codes[icon.name] =
+      existing && existing.code ? existing.code : startCharCode++
+  })
+
   // Download All the icons from Iconscout
   eachLimit(
     icons,
@@ -89,11 +99,7 @@ const response = axios.get(url).then((response) => {
       try {
         await downloadImage(url, filePath)
 
-        const charCodeExists = existingConfig.find((i) => i.name === name)
-        const charCode =
-          charCodeExists && charCodeExists.code
-            ? charCodeExists.code
-            : startCharCode++
+        const charCode = codes[name]
 
         data.push({
           uuid: row.uuid,
