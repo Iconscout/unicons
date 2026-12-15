@@ -66,8 +66,20 @@ jobs:
             echo "::notice::$REPO already uses @iconscout/unicons $VERSION ($RANGE, locked $LOCKED): no bump PR needed"
             exit 0
           fi
+          # Next patch after the highest of package.json and what's on npm: some
+          # versions were published from release branches never merged back.
           CURRENT=$(node -p "require('./package.json').version")
-          NEXT=$(node -p "const [a,b,c]='$CURRENT'.split('.');[a,b,+c+1].join('.')")
+          NAME=$(node -p "require('./package.json').name")
+          PUBLISHED=$(npm view "$NAME" versions --json 2>/dev/null) || PUBLISHED='[]'
+          NEXT=$(CURRENT="$CURRENT" PUBLISHED="$PUBLISHED" node -e '
+            const all = [].concat(JSON.parse(process.env.PUBLISHED || "[]"), process.env.CURRENT)
+            const top = all.filter((v) => /^\d+\.\d+\.\d+$/.test(v))
+              .map((v) => v.split(".").map(Number))
+              .sort((x, y) => x[0] - y[0] || x[1] - y[1] || x[2] - y[2]).pop()
+            console.log([top[0], top[1], top[2] + 1].join("."))')
+          if [ "$NEXT" != "$(node -p "const [a,b,c]='$CURRENT'.split('.');[a,b,+c+1].join('.')")" ]; then
+            echo "::notice::$NAME is $CURRENT on $BASE but npm has newer versions: releasing $NEXT"
+          fi
           BRANCH="release-$NEXT"
           # A bump branch left from an earlier Unicons version (open PR or a
           # half-finished run) gets this version on top, not a skip.
