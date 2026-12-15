@@ -3,7 +3,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import { createRequire } from 'node:module'
-import { build, toExportName, svgBody } from '../scripts/build-js.mjs'
+import { build, toExportName, svgBody, ALIASES, STYLES } from '../scripts/build-js.mjs'
 
 const require = createRequire(import.meta.url)
 const counts = build({ quiet: true })
@@ -12,6 +12,23 @@ test('builds every style listed in json/', () => {
   for (const style of ['line', 'solid', 'thinline', 'monochrome']) {
     const expected = JSON.parse(fs.readFileSync(`json/${style}.json`, 'utf-8')).length
     assert.equal(counts[style], expected, style)
+  }
+})
+
+test('every renamed icon keeps its old name as a deprecated alias', async () => {
+  const icons = await import('@iconscout/unicons')
+  for (const { style, prefix } of STYLES) {
+    const names = new Set(
+      JSON.parse(fs.readFileSync(`json/${style}.json`, 'utf-8')).map((i) => i.name),
+    )
+    for (const [oldName, newName] of Object.entries(ALIASES)) {
+      // Until the icon data has the new name, the old one is the real icon.
+      if (!names.has(newName) || names.has(oldName)) continue
+      const alias = toExportName(prefix, oldName)
+      assert.equal(icons[alias], icons[toExportName(prefix, newName)], alias)
+      const file = await import(`@iconscout/unicons/icons/${style}/${oldName}`)
+      assert.equal(file.default.name, newName, `icons/${style}/${oldName}`)
+    }
   }
 })
 

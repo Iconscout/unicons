@@ -40,13 +40,10 @@ const MONOCHROME_OPACITY = {
   'uim-quinary': '0',
 }
 
-// Names that were renamed: the old name keeps working as a deprecated export.
-const ALIASES = {
-  line: { calender: 'calendar' },
-  solid: { calender: 'calendar' },
-  thinline: { calender: 'calendar' },
-  monochrome: { calender: 'calendar' },
-}
+// Icons renamed on IconScout: the old name keeps working as a deprecated
+// export in every style, once that style has the new name and no longer has
+// the old one. One list for all styles, so a rename can't be missed in one.
+export const ALIASES = { calender: 'calendar' }
 
 export const toExportName = (prefix, name) =>
   prefix +
@@ -144,7 +141,7 @@ export const build = ({ quiet = false } = {}) => {
       })
     }
 
-    for (const [oldName, newName] of Object.entries(ALIASES[style] || {})) {
+    for (const [oldName, newName] of Object.entries(ALIASES)) {
       const target = bodies[newName]
       const exportName = toExportName(prefix, oldName)
       if (!target || bodies[oldName] || seen.has(exportName)) continue
