@@ -1,23 +1,28 @@
 name: Update Icons
 
+# Syncs json/ and svg/ from IconScout into one pull request against master.
+# Not on push or pull_request: every run downloads all icons, and running it
+# for each PR opened a bot PR against that PR's branch.
 on:
-  # Trigger the workflow on push or pull request,
-  # but only for the master branch
-  push:
-    branches:
-      - master
-  pull_request:
+  schedule:
+    - cron: '30 3 * * 1' # Mondays 03:30 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: update-icons
+  cancel-in-progress: false
 
 jobs:
   update-icons:
     runs-on: ubuntu-latest
     steps:
-      - if: github.event_name == 'push'
-        uses: actions/checkout@v4
-      - if: github.event_name == 'pull_request'
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
         with:
-          ref: ${{ github.head_ref }}
+          ref: master
       - uses: actions/setup-node@v4
         with:
           node-version: 22.11.0
@@ -37,8 +42,23 @@ jobs:
         run: npm run monochrome:download
         env:
           API_DOWNLOAD_MONOCHROME: ${{ secrets.API_DOWNLOAD_MONOCHROME }}
+      # One branch, always against master: each run updates the open PR in
+      # place, and a run with no changes deletes the branch, so no PR appears.
+      # GH_AUTH_TOKEN, not GITHUB_TOKEN: a PR opened with GITHUB_TOKEN starts no
+      # other workflow, so CI never runs and the PR can't be merged.
       - name: Create Pull Request
         uses: peter-evans/create-pull-request@v7
         with:
-          token: ${{ secrets.GITHUB_TOKEN }}
-          title: Updated Icons
+          token: ${{ secrets.GH_AUTH_TOKEN || secrets.GITHUB_TOKEN }}
+          base: master
+          branch: bot/update-icons
+          delete-branch: true
+          add-paths: |
+            json/*.json
+            svg/**
+          commit-message: 'chore(icons): sync icons from IconScout'
+          title: 'chore(icons): sync icons from IconScout'
+          body: |
+            Weekly sync of `json/` and `svg/` from IconScout (new or edited icons and tags).
+            Merging it doesn't release anything: a release needs a version bump in `package.json`.
+          labels: icons
