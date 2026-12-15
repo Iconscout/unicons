@@ -69,7 +69,7 @@ jobs:
             echo "@iconscout/unicons@$VERSION is already on npm, skipping"
           else
             npm stage publish --access public
-            echo "::notice::@iconscout/unicons@$VERSION is staged. Approve it with 2FA: npmjs.com > @iconscout/unicons > Staged Packages > Approve"
+            echo "::notice::@iconscout/unicons@$VERSION is staged. Approve it with 2FA: npmjs.com > @iconscout/unicons > Staged Packages > Approve. Then publish the draft GitHub release: that opens the component bump PRs."
           fi
       # The aws CLI that ships on the runner, not a third-party action: this job
       # can mint an npm OIDC token, so it runs no code from outside GitHub.

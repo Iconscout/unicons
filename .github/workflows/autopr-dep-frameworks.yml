@@ -18,7 +18,14 @@ permissions:
 
 jobs:
   bump:
+    # Pre-releases don't open bump PRs.
+    if: github.event_name == 'workflow_dispatch' || !github.event.release.prerelease
     runs-on: ubuntu-latest
+    # A manual run and a published release for the same version would race
+    # on the same branch.
+    concurrency:
+      group: component-bump-${{ matrix.repo }}
+      cancel-in-progress: false
     strategy:
       fail-fast: false
       matrix:
@@ -46,38 +53,46 @@ jobs:
           INPUT_VERSION: ${{ inputs.version }}
           RELEASE_TAG: ${{ github.event.release.tag_name }}
       # gh is preinstalled on the runner: no Docker image, no CLI build.
-      - name: Open the bump PR in ${{ matrix.repo }}
+      - name: Open or update the bump PR in ${{ matrix.repo }}
         run: |
-          git clone --depth=1 "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git" component
+          gh auth setup-git
+          gh repo clone "$REPO" component -- --depth=1
           cd component
+          BASE=$(git branch --show-current)
+          # Nothing to do when the default branch already has this version.
+          RANGE=$(node -p "const p=require('./package.json');({...p.devDependencies,...p.peerDependencies,...p.dependencies})['@iconscout/unicons']||''")
+          LOCKED=$(node -p "try{require('./package-lock.json').packages['node_modules/@iconscout/unicons'].version}catch{''}")
+          if [ "$RANGE" = "^$VERSION" ] || [ "$LOCKED" = "$VERSION" ]; then
+            echo "$REPO already uses @iconscout/unicons $VERSION ($RANGE, locked $LOCKED), nothing to do"
+            exit 0
+          fi
           CURRENT=$(node -p "require('./package.json').version")
           NEXT=$(node -p "const [a,b,c]='$CURRENT'.split('.');[a,b,+c+1].join('.')")
           BRANCH="release-$NEXT"
-          # A bump branch left open from an earlier Unicons version gets this
-          # version on top, instead of a second branch or a skipped repo.
+          # A bump branch left from an earlier Unicons version (open PR or a
+          # half-finished run) gets this version on top, not a skip.
           if git ls-remote --exit-code --heads origin "$BRANCH" >/dev/null; then
             git fetch --depth=1 origin "$BRANCH"
             git switch -c "$BRANCH" FETCH_HEAD
           else
             git switch -c "$BRANCH"
-            npm pkg set version="$NEXT"
           fi
+          npm pkg set version="$NEXT"
           npm install "@iconscout/unicons@^$VERSION" --ignore-scripts --no-audit --no-fund
-          if git diff --quiet; then
-            echo "$REPO already uses @iconscout/unicons $VERSION, nothing to do"
-            exit 0
+          if ! git diff --quiet; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git commit -qam "chore(deps): @iconscout/unicons $VERSION, release $NEXT"
+            git push -u origin "$BRANCH"
           fi
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git commit -qam "chore(deps): @iconscout/unicons $VERSION, release $NEXT"
-          git push -u origin "$BRANCH"
-          if [ -n "$(gh pr list --repo "$REPO" --head "$BRANCH" --state open --json number --jq '.[0].number')" ]; then
-            echo "Updated the open PR for $BRANCH"
-            exit 0
+          TITLE="Release $NEXT: @iconscout/unicons $VERSION"
+          BODY="Bumps \`@iconscout/unicons\` to $VERSION (https://github.com/Iconscout/unicons/releases/tag/v$VERSION) and the package to $NEXT. Opened by ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}."
+          PR=$(gh pr list --repo "$REPO" --head "$BRANCH" --state open --json number --jq '.[0].number')
+          if [ -n "$PR" ]; then
+            gh pr edit "$PR" --repo "$REPO" --title "$TITLE" --body "$BODY"
+          else
+            gh pr create --repo "$REPO" --base "$BASE" --head "$BRANCH" --title "$TITLE" --body "$BODY"
           fi
-          gh pr create --repo "$REPO" --base "$(gh repo view "$REPO" --json defaultBranchRef --jq .defaultBranchRef.name)" \
-            --head "$BRANCH" --title "Release $NEXT: @iconscout/unicons $VERSION" \
-            --body "Bumps \`@iconscout/unicons\` to $VERSION (https://github.com/Iconscout/unicons/releases/tag/v$VERSION) and the package to $NEXT. Opened by ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}."
         env:
           GH_TOKEN: ${{ secrets.GH_AUTH_TOKEN }}
           REPO: ${{ matrix.repo }}
