@@ -63,7 +63,7 @@ jobs:
           RANGE=$(node -p "const p=require('./package.json');({...p.devDependencies,...p.peerDependencies,...p.dependencies})['@iconscout/unicons']||''")
           LOCKED=$(node -p "try{require('./package-lock.json').packages['node_modules/@iconscout/unicons'].version}catch{''}")
           if [ "$RANGE" = "^$VERSION" ] || [ "$LOCKED" = "$VERSION" ]; then
-            echo "$REPO already uses @iconscout/unicons $VERSION ($RANGE, locked $LOCKED), nothing to do"
+            echo "::notice::$REPO already uses @iconscout/unicons $VERSION ($RANGE, locked $LOCKED): no bump PR needed"
             exit 0
           fi
           CURRENT=$(node -p "require('./package.json').version")
