@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- `uitCalender` as a deprecated alias of Thin Line `calendar`, like `uilCalender`, `uisCalender` and `uimCalender`. IconScout renamed the Thin Line icon after those aliases were added.
+
+### Fixed
+
+- New icons get their font codepoints in name order, so rebuilding the same icon set gives the same codepoints. Before, they followed download completion order. In 4.3.0 this gave the npm package and the CDN swapped codepoints for the two new Thin Line icons. The next release matches the CDN: `uit-calendar` is `\e8d6` and `uit-social-media-logo` is `\e8d7`. Icons used by class name aren't affected.
+
+### Note for 4.3.0
+
+- IconScout renamed Thin Line `calender` to `calendar`, so 4.3.0's Thin Line CSS has `uit-calendar` and no `uit-calender` class. Replace `uit-calender` with `uit-calendar`. The old `svg/thinline/calender.svg` file stays in the package, like the other styles' old `calender.svg`.
+
 ## 4.3.0
 
 ### Added

@@ -44,6 +44,7 @@ const MONOCHROME_OPACITY = {
 const ALIASES = {
   line: { calender: 'calendar' },
   solid: { calender: 'calendar' },
+  thinline: { calender: 'calendar' },
   monochrome: { calender: 'calendar' },
 }
 
