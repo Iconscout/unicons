@@ -1,87 +1,77 @@
 name: Create Pull requests on dependent components for new tag or release
 
-# Controls when the action will run.
+# Opens a version-bump PR in each component repo once a Unicons version is
+# public on npm. Not on the tag: npm publishes are staged, so at tag time the
+# version isn't installable until a maintainer approves it. Publishing the
+# draft GitHub release (after the npm approval) runs this; so can a manual run.
 on:
-  push:
-    tags:
-      - '*'
-    release:
-      types: [published]
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: '@iconscout/unicons version to bump to (e.g. 4.3.0)'
+        required: true
+
+permissions:
+  contents: read
 
 jobs:
-  build:
+  bump:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        repo:
+          - Iconscout/react-unicons
+          - Iconscout/vue-unicons
+          - Iconscout/react-native-unicons
+          - Iconscout/react-unicons-solid
+          - Iconscout/vue-unicons-solid
+          - Iconscout/react-unicons-monochrome
     steps:
-      - uses: actions/checkout@v4
-      # React Line Style
-      - name: Create Pull Request on https://github.com/Iconscout/react-unicons
-        uses: ./.github/actions/update-dep-version
-        env:
-          API_TOKEN_GITHUB: ${{ secrets.GH_AUTH_TOKEN }}
+      - uses: actions/setup-node@v4
         with:
-          package_name: unicons
-          destination_repo: Iconscout/react-unicons
-          destination_base_branch: master
-          user_email: tarunmangukiya@hotmail.com
-          user_name: tarunmangukiya
-          pull_request_reviewers: tschaefermedia
-      # VueJs Line Style
-      - name: Create Pull Request on https://github.com/Iconscout/vue-unicons
-        uses: ./.github/actions/update-dep-version
+          node-version: 22
+      - name: Resolve the version
+        id: version
+        run: |
+          VERSION="${INPUT_VERSION:-${RELEASE_TAG#v}}"
+          if [ "$(npm view "@iconscout/unicons@$VERSION" version 2>/dev/null)" != "$VERSION" ]; then
+            echo "::error::@iconscout/unicons@$VERSION isn't public on npm yet. Approve the staged version first."
+            exit 1
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
         env:
-          API_TOKEN_GITHUB: ${{ secrets.GH_AUTH_TOKEN }}
-        with:
-          package_name: unicons
-          destination_repo: Iconscout/vue-unicons
-          destination_base_branch: master
-          user_email: tarunmangukiya@hotmail.com
-          user_name: tarunmangukiya
-          pull_request_reviewers: tschaefermedia
-      # React Native Line Style
-      - name: Create Pull Request on https://github.com/Iconscout/react-native-unicons
-        uses: ./.github/actions/update-dep-version
+          INPUT_VERSION: ${{ inputs.version }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+      # gh is preinstalled on the runner: no Docker image, no CLI build.
+      - name: Open the bump PR in ${{ matrix.repo }}
+        run: |
+          git clone --depth=1 "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git" component
+          cd component
+          CURRENT=$(node -p "require('./package.json').version")
+          NEXT=$(node -p "const [a,b,c]='$CURRENT'.split('.');[a,b,+c+1].join('.')")
+          BRANCH="release-$NEXT"
+          if git ls-remote --exit-code --heads origin "$BRANCH" >/dev/null; then
+            echo "::warning::$REPO already has $BRANCH, skipping"
+            exit 0
+          fi
+          git switch -c "$BRANCH"
+          npm pkg set version="$NEXT"
+          npm install "@iconscout/unicons@^$VERSION" --ignore-scripts --no-audit --no-fund
+          if git diff --quiet; then
+            echo "$REPO already uses @iconscout/unicons $VERSION, nothing to do"
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -qam "chore(deps): @iconscout/unicons $VERSION, release $NEXT"
+          git push -u origin "$BRANCH"
+          gh pr create --repo "$REPO" --base "$(gh repo view "$REPO" --json defaultBranchRef --jq .defaultBranchRef.name)" \
+            --head "$BRANCH" --title "Release $NEXT: @iconscout/unicons $VERSION" \
+            --body "Bumps \`@iconscout/unicons\` to $VERSION (https://github.com/Iconscout/unicons/releases/tag/v$VERSION) and the package to $NEXT. Opened by ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}."
         env:
-          API_TOKEN_GITHUB: ${{ secrets.GH_AUTH_TOKEN }}
-        with:
-          package_name: unicons
-          destination_repo: Iconscout/react-native-unicons
-          destination_base_branch: master
-          user_email: tarunmangukiya@hotmail.com
-          user_name: tarunmangukiya
-          pull_request_reviewers: tschaefermedia
-      # React Solid Style
-      - name: Create Pull Request on https://github.com/Iconscout/react-unicons-solid
-        uses: ./.github/actions/update-dep-version
-        env:
-          API_TOKEN_GITHUB: ${{ secrets.GH_AUTH_TOKEN }}
-        with:
-          package_name: unicons
-          destination_repo: Iconscout/react-unicons-solid
-          destination_base_branch: master
-          user_email: tarunmangukiya@hotmail.com
-          user_name: tarunmangukiya
-          pull_request_reviewers: tschaefermedia
-      # Vue Solid Style
-      - name: Create Pull Request on https://github.com/Iconscout/vue-unicons-solid
-        uses: ./.github/actions/update-dep-version
-        env:
-          API_TOKEN_GITHUB: ${{ secrets.GH_AUTH_TOKEN }}
-        with:
-          package_name: unicons
-          destination_repo: Iconscout/vue-unicons-solid
-          destination_base_branch: master
-          user_email: tarunmangukiya@hotmail.com
-          user_name: tarunmangukiya
-          pull_request_reviewers: tschaefermedia
-      # React Monochrome Style
-      - name: Create Pull Request on https://github.com/Iconscout/react-unicons-monochrome
-        uses: ./.github/actions/update-dep-version
-        env:
-          API_TOKEN_GITHUB: ${{ secrets.GH_AUTH_TOKEN }}
-        with:
-          package_name: unicons
-          destination_repo: Iconscout/react-unicons-monochrome
-          destination_base_branch: master
-          user_email: tarunmangukiya@hotmail.com
-          user_name: tarunmangukiya
-          pull_request_reviewers: tschaefermedia
+          GH_TOKEN: ${{ secrets.GH_AUTH_TOKEN }}
+          REPO: ${{ matrix.repo }}
+          VERSION: ${{ steps.version.outputs.version }}
