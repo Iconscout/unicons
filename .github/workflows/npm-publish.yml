@@ -20,6 +20,17 @@ jobs:
         id: extract_version
         run: echo "VERSION=$(echo $GITHUB_REF | cut -d / -f 3)" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v4
+      # The CDN folder and the GitHub release are named after the tag, npm after
+      # package.json, so a tag without a version bump must not get this far.
+      - name: Check the tag matches package.json
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          if [ "$TAG" != "v$VERSION" ]; then
+            echo "::error::Tag $TAG does not match package.json v$VERSION"
+            exit 1
+          fi
+        env:
+          TAG: ${{ steps.extract_version.outputs.VERSION }}
       - uses: actions/setup-node@v4
         with:
           node-version: 22.11.0
@@ -33,6 +44,9 @@ jobs:
           API_DOWNLOAD_MONOCHROME: ${{ secrets.API_DOWNLOAD_MONOCHROME }}
           RELEASE_DIR: 'release'
       # Staged publishing over OIDC needs npm 11.15.0+ and Node 22.14+.
+      # registry-url makes setup-node write `_authToken=${NODE_AUTH_TOKEN}` with
+      # no token behind it. That is expected: npm tries OIDC first. Don't add a
+      # NODE_AUTH_TOKEN secret back.
       - uses: actions/setup-node@v4
         with:
           node-version: 24
@@ -45,6 +59,8 @@ jobs:
       # already public is skipped, so later steps can be re-run. A version that
       # is only staged can't be seen from here (OIDC can't list stages):
       # approve or reject it before re-running, or staging fails.
+      # `prepack` rebuilds lib/ here on Node 24 (Node built-ins only, and CI
+      # tests on 24); the fonts and CSS from the 22.11 build are packed as is.
       - name: Stage on npm
         run: |
           npm install -g npm@^11.15.0
@@ -55,22 +71,21 @@ jobs:
             npm stage publish --access public
             echo "::notice::@iconscout/unicons@$VERSION is staged. Approve it with 2FA: npmjs.com > @iconscout/unicons > Staged Packages > Approve"
           fi
+      # The aws CLI that ships on the runner, not a third-party action: this job
+      # can mint an npm OIDC token, so it runs no code from outside GitHub.
+      # Same sync as jakejarvis/s3-sync-action did: the repo root, us-east-1.
       - name: Publish to CDN
-        uses: jakejarvis/s3-sync-action@master
-        with:
-          args: --no-progress --no-follow-symlinks --exclude '.git/*' --exclude 'node_modules/*' --exclude 'build/*' --exclude '.github/*'
+        run: >
+          aws s3 sync . "s3://unicons-iconscout-a5996f0/release/$TAG"
+          --no-progress --no-follow-symlinks
+          --exclude '.git/*' --exclude 'node_modules/*' --exclude 'build/*' --exclude '.github/*'
         env:
-          AWS_S3_BUCKET: 'unicons-iconscout-a5996f0'
+          TAG: ${{ steps.extract_version.outputs.VERSION }}
           AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
-          DEST_DIR: 'release/${{ steps.extract_version.outputs.VERSION }}'
+          AWS_DEFAULT_REGION: us-east-1
       - name: Create Release
-        id: create_release
-        uses: actions/create-release@v1
+        run: gh release create "$TAG" --draft --title "Release $TAG" --verify-tag
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        with:
-          tag_name: ${{ steps.extract_version.outputs.VERSION }}
-          release_name: Release ${{ steps.extract_version.outputs.VERSION }}
-          draft: true
-          prerelease: false
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.extract_version.outputs.VERSION }}
