@@ -9,7 +9,7 @@
 ### Fixed
 
 - Font codepoints stay stable. An existing icon keeps its codepoint by its IconScout id, so a rename upstream no longer moves it. New icons get the next free codepoints in name order, decided before the downloads. Before, a rename got a new codepoint, and new icons were numbered in download completion order.
-- The CDN's 4.3.0 Thin Line font has two codepoints swapped, because its release was rebuilt after the npm publish: `uit-calendar` is `\e8d6` and `uit-social-media-logo` is `\e8d7` there. npm 4.3.0, 4.2.0 and this release have `uit-calendar` at `\e8d7` and `uit-social-media-logo` at `\e8d6`. The class names work everywhere; only hard-coded codepoints notice.
+- On 2026-12-15, the CDN's 4.3.0 Thin Line font briefly had two codepoints swapped, because its release was rebuilt after the npm publish: `uit-calendar` was `\e8d6` and `uit-social-media-logo` was `\e8d7`. The same day, the CDN's Thin Line CSS, fonts, `json/thinline.json` and `lib/metadata.json` were replaced with npm 4.3.0's. So 4.2.0, 4.3.0 (npm and CDN) and this release all have `uit-calendar` at `\e8d7` and `uit-social-media-logo` at `\e8d6`.
 
 ## 4.3.0
 
