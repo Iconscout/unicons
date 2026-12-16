@@ -37,7 +37,7 @@ On [iconscout.com/unicons](https://iconscout.com/unicons) you can search the set
 **Web font, no build step.** Add the stylesheet of a style, then put classes on an element:
 
 ```html
-<link rel="stylesheet" href="https://unicons.iconscout.com/release/v4.3.0/css/line.css" />
+<link rel="stylesheet" href="https://unicons.iconscout.com/release/v4.3.1/css/line.css" />
 
 <i class="uil uil-star"></i>
 ```
@@ -70,14 +70,14 @@ export const Favourite = () => <UniIcon icon={uilStar} size={24} title="Favourit
 
 ```html
 <!-- Line -->
-<link rel="stylesheet" href="https://unicons.iconscout.com/release/v4.3.0/css/line.css" />
+<link rel="stylesheet" href="https://unicons.iconscout.com/release/v4.3.1/css/line.css" />
 <!-- Solid -->
-<link rel="stylesheet" href="https://unicons.iconscout.com/release/v4.3.0/css/solid.css" />
+<link rel="stylesheet" href="https://unicons.iconscout.com/release/v4.3.1/css/solid.css" />
 <!-- Thin Line -->
-<link rel="stylesheet" href="https://unicons.iconscout.com/release/v4.3.0/css/thinline.css" />
+<link rel="stylesheet" href="https://unicons.iconscout.com/release/v4.3.1/css/thinline.css" />
 ```
 
-Keep the version in the URL, so a new release can't change your icons without you knowing. The same files are on jsDelivr: `https://cdn.jsdelivr.net/npm/@iconscout/unicons@4.3.0/css/line.css`.
+Keep the version in the URL, so a new release can't change your icons without you knowing. The same files are on jsDelivr: `https://cdn.jsdelivr.net/npm/@iconscout/unicons@4.3.1/css/line.css`.
 
 ### npm
 
@@ -102,7 +102,7 @@ The icons follow `color` and `font-size`. `flip-horizontal`, `flip-vertical`, `r
 Monochrome icons have up to four layers in shades of one colour, so they ship as SVG, not as a font. The CDN script swaps `uim` elements for inline SVG:
 
 ```html
-<script src="https://unicons.iconscout.com/release/v4.3.0/script/monochrome/bundle.js"></script>
+<script src="https://unicons.iconscout.com/release/v4.3.1/script/monochrome/bundle.js"></script>
 
 <i class="uim uim-github"></i>
 ```
@@ -215,7 +215,7 @@ module.exports = {
 
 These packages still work. New projects should use `UniIcon` from this package, which covers every style and has types.
 
-- React: [`@iconscout/react-unicons`](https://github.com/Iconscout/react-unicons) (Line), [`@iconscout/react-unicons-solid`](https://github.com/Iconscout/react-unicons-solid), [`@iconscout/react-unicons-thinline`](https://github.com/Iconscout/react-unicons-thinline), [`@iconscout/react-unicons-monochrome`](https://github.com/Iconscout/react-unicons-monochrome)
+- React: [`@iconscout/react-unicons`](https://github.com/Iconscout/react-unicons) (Line, with TypeScript types), [`@iconscout/react-unicons-solid`](https://github.com/Iconscout/react-unicons-solid), [`@iconscout/react-unicons-thinline`](https://github.com/Iconscout/react-unicons-thinline), [`@iconscout/react-unicons-monochrome`](https://github.com/Iconscout/react-unicons-monochrome)
 - Vue 2: [`@iconscout/vue-unicons`](https://github.com/Iconscout/vue-unicons) (Line), [`@iconscout/vue-unicons-solid`](https://github.com/Iconscout/vue-unicons-solid), [`@iconscout/vue-unicons-thinline`](https://github.com/Iconscout/vue-unicons-thinline)
 - React Native: [`@iconscout/react-native-unicons`](https://github.com/Iconscout/react-native-unicons)
 - Flutter: [`unicons`](https://pub.dev/packages/unicons) by [Pedro Lemos](https://github.com/pedrolemoz) (community)
