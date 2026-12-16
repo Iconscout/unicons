@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 4.3.1
 
 ### Added
 
@@ -8,8 +8,13 @@
 
 ### Fixed
 
+- The monochrome CDN script (`script/monochrome/bundle.js`) starts when the document is parsed instead of on `window.onload`. Added after the page had loaded (async, injected, single-page apps), it never ran, so no monochrome icons appeared. It also replaced the page's own `window.onload` handler, or was replaced by it. It no longer touches `window.onload`.
 - Font codepoints stay stable. An existing icon keeps its codepoint by its IconScout id, so a rename upstream no longer moves it. New icons get the next free codepoints in name order, decided before the downloads. Before, a rename got a new codepoint, and new icons were numbered in download completion order.
 - On 2026-12-15, the CDN's 4.3.0 Thin Line font briefly had two codepoints swapped, because its release was rebuilt after the npm publish: `uit-calendar` was `\e8d6` and `uit-social-media-logo` was `\e8d7`. The same day, the CDN's Thin Line CSS, fonts, `json/thinline.json` and `lib/metadata.json` were replaced with npm 4.3.0's. So 4.2.0, 4.3.0 (npm and CDN) and this release all have `uit-calendar` at `\e8d7` and `uit-social-media-logo` at `\e8d6`.
+
+### Changed
+
+- Build tools updated: `ttf2woff2` 8 and `svgo` 3. The fonts and monochrome SVGs they produce are byte-identical to 4.3.0's.
 
 ## 4.3.0
 
