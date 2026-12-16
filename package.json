@@ -1,6 +1,6 @@
 {
   "name": "@iconscout/unicons",
-  "version": "4.3.0",
+  "version": "4.3.1",
   "description": "1,900+ free Unicons by IconScout in Line, Solid, Thin Line and Monochrome: web font, tree-shakeable SVG modules, and React and Vue components.",
   "main": "./lib/index.js",
   "module": "./lib/index.js",
