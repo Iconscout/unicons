@@ -92,7 +92,6 @@ const init = () => {
   }
 }
 
-window.onload = init
 window.Unicons.refresh = replaceAllIcons
 
 // Append CSS
@@ -131,3 +130,12 @@ style.innerHTML = `:root {
 }`
 
 document.head.appendChild(style)
+
+// Start once the document is parsed. window.onload never fired when the
+// script was added after the page had loaded (async, injected, single-page
+// apps), and it replaced, or was replaced by, the page's own onload handler.
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', init)
+} else {
+  init()
+}
