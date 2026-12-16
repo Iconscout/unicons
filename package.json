@@ -117,9 +117,9 @@
     "regenerator-runtime": "^0.13.3",
     "scale-svg-path": "^0.0.1",
     "serialize-svg-path": "^0.1.0",
-    "svgo": "1.1.1",
+    "svgo": "^3.3.5",
     "svgstore": "^3.0.0-2",
-    "ttf2woff2": "^5.0.0",
+    "ttf2woff2": "^8.0.1",
     "uuid": "^3.3.2",
     "webpack": "^5.97.1",
     "webpack-cli": "^5.1.4"

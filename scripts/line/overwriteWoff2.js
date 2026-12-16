@@ -1,4 +1,3 @@
-const ttf2woff2 = require('ttf2woff2')
 const path = require('path')
 const fs = require('fs-plus')
 const glob = require('glob')
@@ -6,7 +5,13 @@ const glob = require('glob')
 const sourcePath = path.join(process.cwd(), `fonts/${process.env.STYLE}/*.ttf`)
 const fontsPath = path.join(process.cwd(), `fonts/${process.env.STYLE}`)
 
-glob(sourcePath, (err, files) => {
+// ttf2woff2 8 is an ES module: require() can't load it on Node 22.11 (the
+// publish workflows) and returns the module namespace on newer Node.
+const loadTtf2woff2 = () => import('ttf2woff2').then((module) => module.default)
+
+glob(sourcePath, async (err, files) => {
+  if (err) throw err
+  const ttf2woff2 = await loadTtf2woff2()
   files.forEach((file) => {
     const fontName = `${file.split('/').pop().split('.').shift()}.woff2`
     console.log(`Overwriting ${process.env.STYLE}: ${fontName}`)

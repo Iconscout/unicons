@@ -1,4 +1,4 @@
-const SVGO = require('svgo')
+const { optimize } = require('svgo')
 const svgoOptions = require('./svgoOptions')
 
 const COLOR_CLASS = {
@@ -31,14 +31,6 @@ const replaceFillWithClass = async (svg, name) => {
   }
 }
 
-const processSVG = async (data) => {
-  const svgo = new SVGO(svgoOptions)
-  const result = await new Promise ((resolve, reject) => {
-    svgo.optimize(data).then(function(result) {
-      resolve(result)
-    })
-  })
-  return result.data
-}
+const processSVG = async (data) => optimize(data, svgoOptions).data
 
 module.exports = replaceFillWithClass
