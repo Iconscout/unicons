@@ -1,142 +1,38 @@
+// IconScout SVG compression settings for the monochrome icons (svgo 3).
+// The same plugins svgo 1 ran with the old settings, listed explicitly; the
+// ones that were turned off are left out. Output stays on one line, as svgo 1
+// wrote it (it ignored the old top-level pretty/indent options).
 module.exports = {
-  comment: 'This is the settings file for IconScout SVG Compression.',
-  pretty: true,
-  indent: 2,
   floatPrecision: 3,
   plugins: [
-    {
-      removeDoctype: true,
-    },
-    {
-      removeXMLProcInst: true,
-    },
-    {
-      removeComments: true,
-    },
-    {
-      removeMetadata: true,
-    },
-    {
-      removeXMLNS: false,
-    },
-    {
-      removeEditorsNSData: true,
-    },
-    {
-      cleanupAttrs: false,
-    },
-    {
-      inlineStyles: {
-        onlyMatchedOnce: false,
-      },
-    },
-    {
-      minifyStyles: true,
-    },
-    {
-      convertStyleToAttrs: true,
-    },
-    {
-      cleanupIDs: true,
-    },
-    {
-      prefixIds: false,
-    },
-    {
-      removeRasterImages: true,
-    },
-    {
-      removeUselessDefs: true,
-    },
-    {
-      cleanupNumericValues: true,
-    },
-    {
-      cleanupListOfValues: true,
-    },
-    {
-      convertColors: true,
-    },
-    {
-      removeUnknownsAndDefaults: true,
-    },
-    {
-      removeNonInheritableGroupAttrs: true,
-    },
-    {
-      removeUselessStrokeAndFill: true,
-    },
-    {
-      removeViewBox: false,
-    },
-    {
-      cleanupEnableBackground: false,
-    },
-    {
-      removeHiddenElems: false,
-    },
-    {
-      removeEmptyText: true,
-    },
-    {
-      convertShapeToPath: false,
-    },
-    {
-      moveElemsAttrsToGroup: false,
-    },
-    {
-      moveGroupAttrsToElems: false,
-    },
-    {
-      collapseGroups: true,
-    },
-    {
-      convertPathData: false,
-    },
-    {
-      convertTransform: true,
-    },
-    {
-      removeEmptyAttrs: true,
-    },
-    {
-      removeEmptyContainers: true,
-    },
-    {
-      mergePaths: true,
-    },
-    {
-      removeUnusedNS: true,
-    },
-    {
-      sortAttrs: true,
-    },
-    {
-      removeTitle: true,
-    },
-    {
-      removeDesc: true,
-    },
-    {
-      removeDimensions: false,
-    },
-    {
-      removeAttrs: false,
-    },
-    {
-      removeElementsByAttr: false,
-    },
-    {
-      addClassesToSVGElement: false,
-    },
-    {
-      removeStyleElement: true,
-    },
-    {
-      removeScriptElement: true,
-    },
-    {
-      addAttributesToSVGElement: false,
-    },
+    'removeDoctype',
+    'removeXMLProcInst',
+    'removeComments',
+    'removeMetadata',
+    'removeEditorsNSData',
+    { name: 'inlineStyles', params: { onlyMatchedOnce: false } },
+    'minifyStyles',
+    'convertStyleToAttrs',
+    'cleanupIds',
+    'removeRasterImages',
+    'removeUselessDefs',
+    'cleanupNumericValues',
+    'cleanupListOfValues',
+    'convertColors',
+    'removeUnknownsAndDefaults',
+    'removeNonInheritableGroupAttrs',
+    'removeUselessStrokeAndFill',
+    'removeEmptyText',
+    'collapseGroups',
+    'convertTransform',
+    'removeEmptyAttrs',
+    'removeEmptyContainers',
+    'mergePaths',
+    'removeUnusedNS',
+    'sortAttrs',
+    'removeTitle',
+    'removeDesc',
+    'removeStyleElement',
+    'removeScriptElement',
   ],
 }
