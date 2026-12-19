@@ -127,6 +127,15 @@ test('the Svelte, Solid and Web Component entries resolve and ship their sources
   assert.ok(require.resolve('../web-component/package.json'), 'folder entry for webpack 4')
 })
 
+test('Svelte and Solid sources need their bundler condition, not a default', () => {
+  // Node, Jest or a bundler without the plugin gets "not exported", not a syntax error.
+  const pkg = JSON.parse(fs.readFileSync('package.json', 'utf-8'))
+  for (const entry of ['./svelte', './solid']) {
+    assert.equal(pkg.exports[entry].default, undefined, entry)
+    assert.equal(pkg.exports[entry].import, undefined, entry)
+  }
+})
+
 test('plain JS entries stay ES2018, so webpack 4 (Nuxt 2, Vue CLI 4) can parse them', () => {
   for (const file of fs.readdirSync('src').filter((f) => f.endsWith('.js'))) {
     const code = fs.readFileSync(`src/${file}`, 'utf-8').replace(/^\s*(\/\/|\*|\/\*).*$/gm, '')

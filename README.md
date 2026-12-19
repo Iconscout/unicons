@@ -170,7 +170,7 @@ The props are the same as for React.
 
 ### Svelte
 
-Svelte 4 and 5. The component ships as source, so SvelteKit or `vite-plugin-svelte` compiles it with your app.
+Svelte 4 and 5. The component ships as source, so SvelteKit or `vite-plugin-svelte` compiles it with your app. It's written in the Svelte 4 syntax, which Svelte 5 still compiles. If your app sets `compilerOptions.runes: true` for every file, limit it to your own files with `dynamicCompileOptions` in `vite-plugin-svelte`, or that setting fails on this component.
 
 ```svelte
 <script>
