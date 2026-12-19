@@ -8,10 +8,16 @@ export declare function registerIcons(icons: Record<string, UniconsIcon>): void
 export declare function defineUniIcon(tagName?: string): void
 
 export interface UniIconElement extends HTMLElement {
-  /** The icon to draw. Takes priority over the `name` attribute. */
+  /**
+   * The icon to draw. Takes priority over the `name` attribute. Attributes: `name`,
+   * `size`, `color`, and `label` for the accessible name (without it the icon is
+   * `aria-hidden`).
+   */
   icon: UniconsIcon | null
 }
 
+// Typed for the default tag name only. Under another tag (`defineUniIcon('my-icon')`),
+// cast: `document.querySelector('my-icon') as UniIconElement`.
 declare global {
   interface HTMLElementTagNameMap {
     'uni-icon': UniIconElement

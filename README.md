@@ -207,8 +207,10 @@ defineUniIcon()
 ```
 
 ```html
-<uni-icon name="uilStar" size="32" color="#1a66f0" title="Favourite"></uni-icon>
+<uni-icon name="uilStar" size="32" color="#1a66f0" label="Favourite"></uni-icon>
 ```
+
+`label` is the accessible name; without it the icon is `aria-hidden`. It isn't called `title`, because a `title` on the element itself would also show the browser's tooltip. Icons registered after an element is on the page (in a lazily loaded route, say) still render in it.
 
 Or skip the registry and set the property: `element.icon = uilStar`. `defineUniIcon()` does nothing on the server, so the module is safe to import during server rendering. In Angular, add `CUSTOM_ELEMENTS_SCHEMA` to the component that uses it.
 

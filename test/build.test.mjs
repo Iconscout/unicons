@@ -126,3 +126,11 @@ test('the Svelte, Solid and Web Component entries resolve and ship their sources
   assert.doesNotThrow(() => wc.defineUniIcon())
   assert.ok(require.resolve('../web-component/package.json'), 'folder entry for webpack 4')
 })
+
+test('plain JS entries stay ES2018, so webpack 4 (Nuxt 2, Vue CLI 4) can parse them', () => {
+  for (const file of fs.readdirSync('src').filter((f) => f.endsWith('.js'))) {
+    const code = fs.readFileSync(`src/${file}`, 'utf-8').replace(/^\s*(\/\/|\*|\/\*).*$/gm, '')
+    assert.doesNotMatch(code, /\?\?|\?\.[\w([]/, `${file}: no ?? or ?.`)
+    assert.doesNotMatch(code, /(^|\s)#[a-zA-Z_]|\bstatic\s+\w+\s*=/m, `${file}: no class or private fields`)
+  }
+})
