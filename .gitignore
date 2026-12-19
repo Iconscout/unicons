@@ -24,4 +24,5 @@ lib/
 core/
 react/
 vue/
+web-component/
 pack.json

@@ -113,3 +113,16 @@ test('Iconify JSON', () => {
   assert.ok(line.icons.star.body.startsWith('<path'))
   assert.deepEqual(line.aliases.calender, { parent: 'calendar' })
 })
+
+test('the Svelte, Solid and Web Component entries resolve and ship their sources', async () => {
+  assert.ok(fs.existsSync('lib/UniIcon.svelte'), 'the Svelte component ships as source')
+  assert.ok(fs.existsSync('lib/solid.jsx'), 'the Solid component ships as JSX')
+  const pkg = JSON.parse(fs.readFileSync('package.json', 'utf-8'))
+  assert.equal(pkg.exports['./svelte'].svelte, './lib/svelte.js')
+  assert.equal(pkg.exports['./solid'].solid, './lib/solid.jsx')
+  // Server rendering imports it with no DOM: defining the element must be a no-op there.
+  const wc = await import('@iconscout/unicons/web-component')
+  assert.equal(typeof wc.registerIcons, 'function')
+  assert.doesNotThrow(() => wc.defineUniIcon())
+  assert.ok(require.resolve('../web-component/package.json'), 'folder entry for webpack 4')
+})

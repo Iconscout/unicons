@@ -22,6 +22,20 @@
       "types": "./lib/vue.d.ts",
       "default": "./lib/vue.js"
     },
+    "./svelte": {
+      "types": "./lib/svelte.d.ts",
+      "svelte": "./lib/svelte.js",
+      "default": "./lib/svelte.js"
+    },
+    "./solid": {
+      "types": "./lib/solid.d.ts",
+      "solid": "./lib/solid.jsx",
+      "default": "./lib/solid.jsx"
+    },
+    "./web-component": {
+      "types": "./lib/web-component.d.ts",
+      "default": "./lib/web-component.js"
+    },
     "./icons/*.json": "./lib/icons/*.json",
     "./metadata.json": "./lib/metadata.json",
     "./package.json": "./package.json",
@@ -46,6 +60,7 @@
     "core",
     "react",
     "vue",
+    "web-component",
     "LICENSE",
     "README.md"
   ],
@@ -91,10 +106,18 @@
   "homepage": "https://iconscout.com/unicons",
   "peerDependencies": {
     "react": "*",
+    "solid-js": "*",
+    "svelte": "*",
     "vue": "*"
   },
   "peerDependenciesMeta": {
     "react": {
+      "optional": true
+    },
+    "solid-js": {
+      "optional": true
+    },
+    "svelte": {
       "optional": true
     },
     "vue": {
