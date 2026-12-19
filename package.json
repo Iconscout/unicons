@@ -59,6 +59,8 @@
     "react",
     "vue",
     "web-component",
+    "svelte",
+    "solid",
     "LICENSE",
     "README.md"
   ],
