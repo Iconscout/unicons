@@ -60,7 +60,7 @@ export const Favourite = () => <UniIcon icon={uilStar} size={24} title="Favourit
 | You want | Use | What the page loads |
 |---|---|---|
 | Icons by CSS class, no build step | [The web font](#the-web-font), from the CDN or npm | the CSS of each style and the font files it needs |
-| Only the icons you use, in an app | [SVG icons](#svg-icons) with `UniIcon` or `toSvgString` (React, Vue 3, any JS) | each imported icon, inlined in your JavaScript (one Line icon with `toSvgString` is about 600 B gzipped) |
+| Only the icons you use, in an app | [SVG icons](#svg-icons) with `UniIcon`, `<uni-icon>` or `toSvgString` (React, Vue 3, Svelte, Solid, Angular, any JS) | each imported icon, inlined in your JavaScript (one Line icon with `toSvgString` is about 600 B gzipped) |
 | Icons through Iconify | [Iconify JSON](#iconify) | each used icon |
 | Icons in a design tool | the [Figma plugin](https://www.figma.com/community/plugin/1334018023334266887) or [iconscout.com/unicons](https://iconscout.com/unicons) | |
 
@@ -167,6 +167,52 @@ import { UniIcon } from '@iconscout/unicons/vue'
 ```
 
 The props are the same as for React.
+
+### Svelte
+
+Svelte 4 and 5. The component ships as source, so SvelteKit or `vite-plugin-svelte` compiles it with your app. It's written in the Svelte 4 syntax, which Svelte 5 still compiles. If your app sets `compilerOptions.runes: true` for every file, limit it to your own files with `dynamicCompileOptions` in `vite-plugin-svelte`, or that setting fails on this component.
+
+```svelte
+<script>
+  import { uilStar } from '@iconscout/unicons'
+  import { UniIcon } from '@iconscout/unicons/svelte'
+</script>
+
+<UniIcon icon={uilStar} size={32} color="#1a66f0" title="Favourite" class="icon" />
+```
+
+### Solid
+
+The component ships as JSX under the `solid` export condition, which `vite-plugin-solid` and SolidStart compile with your app, server rendering included.
+
+```jsx
+import { uilStar } from '@iconscout/unicons'
+import { UniIcon } from '@iconscout/unicons/solid'
+
+<UniIcon icon={uilStar} size={32} title="Favourite" class="icon" />
+```
+
+The props for Svelte and Solid are the same as for React; any other attribute goes to the `<svg>`.
+
+### Web Component, Angular and plain HTML
+
+`<uni-icon>` works in any framework, or none. Register the icons you use, then define the element once in the browser:
+
+```js
+import { uilStar } from '@iconscout/unicons'
+import { defineUniIcon, registerIcons } from '@iconscout/unicons/web-component'
+
+registerIcons({ uilStar })
+defineUniIcon()
+```
+
+```html
+<uni-icon name="uilStar" size="32" color="#1a66f0" label="Favourite"></uni-icon>
+```
+
+`label` is the accessible name; without it the icon is `aria-hidden`. It isn't called `title`, because a `title` on the element itself would also show the browser's tooltip. Icons registered after an element is on the page (in a lazily loaded route, say) still render in it.
+
+Or skip the registry and set the property: `element.icon = uilStar`. `defineUniIcon()` does nothing on the server, so the module is safe to import during server rendering. In Angular, add `CUSTOM_ELEMENTS_SCHEMA` to the component that uses it.
 
 ### Without a framework
 

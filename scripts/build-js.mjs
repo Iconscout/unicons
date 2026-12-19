@@ -4,6 +4,9 @@
 //   lib/core.js        toSvgString()
 //   lib/react.js       <UniIcon icon={uilStar} />
 //   lib/vue.js         <UniIcon :icon="uilStar" />
+//   lib/svelte.js      <UniIcon icon={uilStar} /> (UniIcon.svelte, compiled by the app)
+//   lib/solid.jsx      <UniIcon icon={uilStar} /> (JSX, compiled by the app)
+//   lib/web-component.js  <uni-icon name="uilStar">, defined by defineUniIcon()
 //   lib/icons/<style>/<name>.js  one file per icon (`@iconscout/unicons/icons/line/star`),
 //                      for tools that don't tree-shake: dev servers, Jest, Node SSR
 //   lib/icons/*.json   Iconify JSON per style
@@ -28,7 +31,7 @@ export const STYLES = [
   { style: 'monochrome', prefix: 'uim', label: 'Monochrome', page: 'monochrome-icon' },
 ]
 
-export const ENTRY_FOLDERS = ['core', 'react', 'vue']
+export const ENTRY_FOLDERS = ['core', 'react', 'vue', 'web-component']
 
 // Monochrome layers are styled by classes in the CDN script; inline SVG has no
 // stylesheet, so bake the same default opacities into the markup.

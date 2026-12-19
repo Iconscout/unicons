@@ -113,3 +113,33 @@ test('Iconify JSON', () => {
   assert.ok(line.icons.star.body.startsWith('<path'))
   assert.deepEqual(line.aliases.calender, { parent: 'calendar' })
 })
+
+test('the Svelte, Solid and Web Component entries resolve and ship their sources', async () => {
+  assert.ok(fs.existsSync('lib/UniIcon.svelte'), 'the Svelte component ships as source')
+  assert.ok(fs.existsSync('lib/solid.jsx'), 'the Solid component ships as JSX')
+  const pkg = JSON.parse(fs.readFileSync('package.json', 'utf-8'))
+  assert.equal(pkg.exports['./svelte'].svelte, './lib/svelte.js')
+  assert.equal(pkg.exports['./solid'].solid, './lib/solid.jsx')
+  // Server rendering imports it with no DOM: defining the element must be a no-op there.
+  const wc = await import('@iconscout/unicons/web-component')
+  assert.equal(typeof wc.registerIcons, 'function')
+  assert.doesNotThrow(() => wc.defineUniIcon())
+  assert.ok(require.resolve('../web-component/package.json'), 'folder entry for webpack 4')
+})
+
+test('Svelte and Solid sources need their bundler condition, not a default', () => {
+  // Node, Jest or a bundler without the plugin gets "not exported", not a syntax error.
+  const pkg = JSON.parse(fs.readFileSync('package.json', 'utf-8'))
+  for (const entry of ['./svelte', './solid']) {
+    assert.equal(pkg.exports[entry].default, undefined, entry)
+    assert.equal(pkg.exports[entry].import, undefined, entry)
+  }
+})
+
+test('plain JS entries stay ES2018, so webpack 4 (Nuxt 2, Vue CLI 4) can parse them', () => {
+  for (const file of fs.readdirSync('src').filter((f) => f.endsWith('.js'))) {
+    const code = fs.readFileSync(`src/${file}`, 'utf-8').replace(/^\s*(\/\/|\*|\/\*).*$/gm, '')
+    assert.doesNotMatch(code, /\?\?|\?\.[\w([]/, `${file}: no ?? or ?.`)
+    assert.doesNotMatch(code, /(^|\s)#[a-zA-Z_]|\bstatic\s+\w+\s*=/m, `${file}: no class or private fields`)
+  }
+})
