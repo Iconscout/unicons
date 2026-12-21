@@ -1,7 +1,7 @@
 {
   "name": "@iconscout/unicons",
   "version": "4.3.1",
-  "description": "1,900+ free Unicons by IconScout in Line, Solid, Thin Line and Monochrome: web font, tree-shakeable SVG modules, and React and Vue components.",
+  "description": "1,900+ free Unicons by IconScout in Line, Solid, Thin Line and Monochrome: web font, tree-shakeable SVG modules, React, Vue, Svelte and Solid components, and a Web Component.",
   "main": "./lib/index.js",
   "module": "./lib/index.js",
   "types": "./lib/index.d.ts",
@@ -21,6 +21,18 @@
     "./vue": {
       "types": "./lib/vue.d.ts",
       "default": "./lib/vue.js"
+    },
+    "./svelte": {
+      "types": "./lib/svelte.d.ts",
+      "svelte": "./lib/svelte.js"
+    },
+    "./solid": {
+      "types": "./lib/solid.d.ts",
+      "solid": "./lib/solid.jsx"
+    },
+    "./web-component": {
+      "types": "./lib/web-component.d.ts",
+      "default": "./lib/web-component.js"
     },
     "./icons/*.json": "./lib/icons/*.json",
     "./metadata.json": "./lib/metadata.json",
@@ -46,6 +58,7 @@
     "core",
     "react",
     "vue",
+    "web-component",
     "LICENSE",
     "README.md"
   ],
@@ -79,6 +92,10 @@
     "unicons",
     "react",
     "vue",
+    "svelte",
+    "solid",
+    "web-component",
+    "angular",
     "iconify",
     "line-icons",
     "tree-shaking"
@@ -91,10 +108,18 @@
   "homepage": "https://iconscout.com/unicons",
   "peerDependencies": {
     "react": "*",
+    "solid-js": "*",
+    "svelte": "*",
     "vue": "*"
   },
   "peerDependenciesMeta": {
     "react": {
+      "optional": true
+    },
+    "solid-js": {
+      "optional": true
+    },
+    "svelte": {
       "optional": true
     },
     "vue": {
