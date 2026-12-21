@@ -9,6 +9,14 @@
   ·
   <a href="#vue">Vue</a>
   ·
+  <a href="#svelte">Svelte</a>
+  ·
+  <a href="#solid">Solid</a>
+  ·
+  <a href="#web-component-angular-and-plain-html">Web Component</a>
+  ·
+  <a href="https://docs.iconscout.com/docs/unicons">Docs</a>
+  ·
   <a href="CHANGELOG.md">Changelog</a>
 </p>
 
@@ -37,7 +45,7 @@ On [iconscout.com/unicons](https://iconscout.com/unicons) you can search the set
 **Web font, no build step.** Add the stylesheet of a style, then put classes on an element:
 
 ```html
-<link rel="stylesheet" href="https://unicons.iconscout.com/release/v4.3.1/css/line.css" />
+<link rel="stylesheet" href="https://unicons.iconscout.com/release/v4.4.0/css/line.css" />
 
 <i class="uil uil-star"></i>
 ```
@@ -70,14 +78,14 @@ export const Favourite = () => <UniIcon icon={uilStar} size={24} title="Favourit
 
 ```html
 <!-- Line -->
-<link rel="stylesheet" href="https://unicons.iconscout.com/release/v4.3.1/css/line.css" />
+<link rel="stylesheet" href="https://unicons.iconscout.com/release/v4.4.0/css/line.css" />
 <!-- Solid -->
-<link rel="stylesheet" href="https://unicons.iconscout.com/release/v4.3.1/css/solid.css" />
+<link rel="stylesheet" href="https://unicons.iconscout.com/release/v4.4.0/css/solid.css" />
 <!-- Thin Line -->
-<link rel="stylesheet" href="https://unicons.iconscout.com/release/v4.3.1/css/thinline.css" />
+<link rel="stylesheet" href="https://unicons.iconscout.com/release/v4.4.0/css/thinline.css" />
 ```
 
-Keep the version in the URL, so a new release can't change your icons without you knowing. The same files are on jsDelivr: `https://cdn.jsdelivr.net/npm/@iconscout/unicons@4.3.1/css/line.css`.
+Keep the version in the URL, so a new release can't change your icons without you knowing. The same files are on jsDelivr: `https://cdn.jsdelivr.net/npm/@iconscout/unicons@4.4.0/css/line.css`.
 
 ### npm
 
@@ -102,7 +110,7 @@ The icons follow `color` and `font-size`. `flip-horizontal`, `flip-vertical`, `r
 Monochrome icons have up to four layers in shades of one colour, so they ship as SVG, not as a font. The CDN script swaps `uim` elements for inline SVG:
 
 ```html
-<script src="https://unicons.iconscout.com/release/v4.3.1/script/monochrome/bundle.js"></script>
+<script src="https://unicons.iconscout.com/release/v4.4.0/script/monochrome/bundle.js"></script>
 
 <i class="uim uim-github"></i>
 ```
