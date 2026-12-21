@@ -1,5 +1,14 @@
 # Changelog
 
+## 4.4.0
+
+### Added
+
+- `UniIcon` for Svelte 4 and 5 (`@iconscout/unicons/svelte`). It ships as source under the `svelte` export condition, so SvelteKit, `vite-plugin-svelte`, svelte-loader and rollup-plugin-svelte compile it.
+- `UniIcon` for Solid (`@iconscout/unicons/solid`), as JSX under the `solid` condition, so `vite-plugin-solid` and SolidStart compile it, server rendering included.
+- A `<uni-icon>` custom element (`@iconscout/unicons/web-component`) for plain HTML, Angular (with `CUSTOM_ELEMENTS_SCHEMA`), Lit and other frameworks. Call `registerIcons()` and `defineUniIcon()`, then use `<uni-icon name="uilStar">` with the `size`, `color` and `label` attributes. `label` sets the accessible name; without it the icon is `aria-hidden`. Defining the element is explicit and does nothing on the server, so the module is safe to import during SSR. It is written in ES2018, so it also builds on webpack 4 (Nuxt 2, Vue CLI 4).
+- The Svelte and Solid components take the same props as React and Vue (`icon`, `size`, `color`, `title`) and pass other attributes to the `<svg>`. `svelte` and `solid-js` are optional peer dependencies. Their types resolve under every TypeScript `moduleResolution`, `node` included. Without the `svelte` or `solid` condition (plain Node, Jest), those entries fail with "not exported" instead of a syntax error.
+
 ## 4.3.1
 
 ### Added
