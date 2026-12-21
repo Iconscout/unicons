@@ -25,4 +25,6 @@ core/
 react/
 vue/
 web-component/
+svelte/
+solid/
 pack.json

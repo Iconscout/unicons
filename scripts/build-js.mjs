@@ -32,6 +32,13 @@ export const STYLES = [
 ]
 
 export const ENTRY_FOLDERS = ['core', 'react', 'vue', 'web-component']
+// Svelte and Solid ship source that only their bundler plugin compiles, so their folders
+// carry types for TypeScript's `moduleResolution: "node"` and no `main`: anything that
+// ignores "exports" can't load the raw source. `svelte` is the field svelte-loader reads.
+export const SOURCE_FOLDERS = {
+  svelte: { svelte: '../lib/svelte.js' },
+  solid: {},
+}
 
 // Monochrome layers are styled by classes in the CDN script; inline SVG has no
 // stylesheet, so bake the same default opacities into the markup.
@@ -181,6 +188,18 @@ export const build = ({ quiet = false } = {}) => {
         main: `../lib/${entry}.js`,
         module: `../lib/${entry}.js`,
         types: `../lib/${entry}.d.ts`,
+        sideEffects: false,
+      }, null, 2) + '\n',
+    )
+  }
+  for (const [entry, fields] of Object.entries(SOURCE_FOLDERS)) {
+    fs.rmSync(path.join(root, entry), { recursive: true, force: true })
+    write(
+      path.join(root, entry, 'package.json'),
+      JSON.stringify({
+        type: 'module',
+        types: `../lib/${entry}.d.ts`,
+        ...fields,
         sideEffects: false,
       }, null, 2) + '\n',
     )

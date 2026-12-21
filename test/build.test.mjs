@@ -127,6 +127,19 @@ test('the Svelte, Solid and Web Component entries resolve and ship their sources
   assert.ok(require.resolve('../web-component/package.json'), 'folder entry for webpack 4')
 })
 
+test('Svelte and Solid folders give types to moduleResolution "node", and no main', () => {
+  const pkg = JSON.parse(fs.readFileSync('package.json', 'utf-8'))
+  for (const entry of ['svelte', 'solid']) {
+    assert.ok(pkg.files.includes(entry), `${entry}/ is published`)
+    const folder = JSON.parse(fs.readFileSync(`${entry}/package.json`, 'utf-8'))
+    assert.equal(folder.types, `../lib/${entry}.d.ts`)
+    assert.ok(fs.existsSync(`${entry}/${folder.types}`), `${entry} types exist`)
+    assert.equal(folder.main, undefined, `${entry}/ must not point Node at raw source`)
+    assert.equal(folder.module, undefined, entry)
+  }
+  assert.equal(JSON.parse(fs.readFileSync('svelte/package.json', 'utf-8')).svelte, '../lib/svelte.js')
+})
+
 test('Svelte and Solid sources need their bundler condition, not a default', () => {
   // Node, Jest or a bundler without the plugin gets "not exported", not a syntax error.
   const pkg = JSON.parse(fs.readFileSync('package.json', 'utf-8'))
